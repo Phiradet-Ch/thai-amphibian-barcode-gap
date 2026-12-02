@@ -1,0 +1,5 @@
+start_utc	2026-12-02T07:16:02.016145Z
+python	3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]
+platform	Windows-11-10.0.26300-SP0
+script_md5	ecd4ba2f68f6c00e0eca1790dc6ab4aa
+plan_md5	72d2c5b080c56e63353921d2938007e7

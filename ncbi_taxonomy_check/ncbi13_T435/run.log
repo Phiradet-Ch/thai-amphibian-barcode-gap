@@ -1,0 +1,100 @@
+2026-12-02T07:16:02.168984Z  plan rows: 86
+2026-12-02T07:16:03.333314Z  row 1 [ก] Ingerana (Ingerana) tasanae -> 1795281
+2026-12-02T07:16:04.576079Z  row 2 [ก] Leptolalax (Lalos) minimus -> 0 taxid
+2026-12-02T07:16:05.831823Z  row 3 [ก] Limnonectes (Bourretia) pileatus -> 0 taxid
+2026-12-02T07:16:06.608875Z  row 4 [ก] Megophrys (Ophryophryne) koui -> 0 taxid
+2026-12-02T07:16:07.863423Z  row 5 [ก] Microhyla (Microhyla) bermorei -> 0 taxid
+2026-12-02T07:16:09.109406Z  row 6 [ก] Rana (Dicroglossus) cyanophlyctis cyanophlytis -> 0 taxid
+2026-12-02T07:16:09.885881Z  row 7 [ก] Rana (Rana) crancrivora -> 0 taxid
+2026-12-02T07:16:10.729893Z  row 8 [ก] Rana (Rana) limborgii -> 0 taxid
+2026-12-02T07:16:11.504642Z  row 9 [ก] Rhacophorus (Chirixalus) striatus -> 0 taxid
+2026-12-02T07:16:12.783484Z  row 10 [ก] Rhacophorus (Philautus) alticola -> 0 taxid
+2026-12-02T07:16:13.558345Z  row 11 [ก] Rhacophorus (Rhacophorus) appendiculatus verrucosus -> 0 taxid
+2026-12-02T07:16:14.814157Z  row 12 [ก] Rhacophorus (Rhacophorus) leprosus phrynoderma -> 0 taxid
+2026-12-02T07:16:16.190793Z  row 13 [ก] Rhacophorus (Rhacophorus) lincki -> 0 taxid
+2026-12-02T07:16:16.969553Z  row 14 [ข] Ingerana tasanae -> 1795281
+2026-12-02T07:16:18.456999Z  row 15 [ข] Leptolalax minimus -> 1130113
+2026-12-02T07:16:19.252411Z  row 16 [ข] Limnonectes pileatus -> 127013
+2026-12-02T07:16:20.565083Z  row 17 [ข] Megophrys koui -> 0 taxid
+2026-12-02T07:16:21.802619Z  row 18 [ข] Microhyla bermorei -> 512458
+2026-12-02T07:16:23.174103Z  row 19 [ข] Rana cyanophlyctis cyanophlytis -> 0 taxid
+2026-12-02T07:16:23.947900Z  row 20 [ข] Rana crancrivora -> 0 taxid
+2026-12-02T07:16:25.211381Z  row 21 [ข] Rana limborgii -> 0 taxid
+2026-12-02T07:16:26.465434Z  row 22 [ข] Rhacophorus striatus -> 0 taxid
+2026-12-02T07:16:27.703641Z  row 23 [ข] Rhacophorus alticola -> 0 taxid
+2026-12-02T07:16:28.500962Z  row 24 [ข] Rhacophorus appendiculatus verrucosus -> 0 taxid
+2026-12-02T07:16:29.741841Z  row 25 [ข] Rhacophorus leprosus phrynoderma -> 1579014
+2026-12-02T07:16:31.218275Z  row 26 [ข] Rhacophorus lincki -> 0 taxid
+2026-12-02T07:16:32.495736Z  row 27 [ค] Alcalus pullus -> 0 taxid
+2026-12-02T07:16:33.280237Z  row 28 [ค] Rana pullus -> 0 taxid
+2026-12-02T07:16:34.541584Z  row 29 [ค] Rana tasanae -> 1795281
+2026-12-02T07:16:35.784258Z  row 30 [ค] Discodeles tasanae -> 1795281
+2026-12-02T07:16:37.033623Z  row 31 [ค] Alcalus tasanae -> 1795281
+2026-12-02T07:16:37.829055Z  row 32 [ค] Leptobrachella minima -> 1130113
+2026-12-02T07:16:38.644019Z  row 33 [ค] Leptobrachium minimum -> 0 taxid
+2026-12-02T07:16:39.913369Z  row 34 [ค] Leptobrachella minima -> 1130113
+2026-12-02T07:16:40.708487Z  row 35 [ค] Limnonectes gyldenstolpei -> 127013
+2026-12-02T07:16:41.974478Z  row 36 [ค] Elachyglossa gyldenstolpei -> 127013
+2026-12-02T07:16:43.252996Z  row 37 [ค] Rana pileata -> 127013
+2026-12-02T07:16:44.071163Z  row 38 [ค] Euphlyctis pileata -> 0 taxid
+2026-12-02T07:16:45.129976Z  row 39 [ค] Ophryophryne pachyproctus -> 0 taxid
+2026-12-02T07:16:46.397458Z  row 40 [ค] Microhyla berdmorei -> 512458
+2026-12-02T07:16:47.663665Z  row 41 [ค] Callula natatrix -> 0 taxid
+2026-12-02T07:16:48.452296Z  row 42 [ค] Diplopelma berdmorei -> 512458
+2026-12-02T07:16:49.235486Z  row 43 [ค] Microhyla berdmorii -> 0 taxid
+2026-12-02T07:16:50.474341Z  row 44 [ค] Euphlyctis cyanophlyctis -> 58519
+2026-12-02T07:16:51.717576Z  row 45 [ค] Rana cyanophlyetis -> 58519
+2026-12-02T07:16:52.958587Z  row 46 [ค] Bufo cyanophlyctis -> 58519
+2026-12-02T07:16:54.217858Z  row 47 [ค] Bufo cyanoplyetis -> 0 taxid
+2026-12-02T07:16:54.993105Z  row 48 [ค] Bufo cyanophlyetis -> 58519
+2026-12-02T07:16:56.464960Z  row 49 [ค] Rana bengalensis -> 0 taxid
+2026-12-02T07:16:57.263913Z  row 50 [ค] Rana leschenaultii -> 0 taxid
+2026-12-02T07:16:58.518435Z  row 51 [ค] Rana benghalensis -> 0 taxid
+2026-12-02T07:16:59.784717Z  row 52 [ค] Euphlyctis leschenaultii -> 0 taxid
+2026-12-02T07:17:01.052399Z  row 53 [ค] Rana cyanophlictis -> 0 taxid
+2026-12-02T07:17:01.831601Z  row 54 [ค] Dicroglossus cyanophlyctis -> 58519
+2026-12-02T07:17:03.075576Z  row 55 [ค] Rana cyanophlyctis cyanophlyctis -> 0 taxid
+2026-12-02T07:17:04.083327Z  row 56 [ค] Euphlyctis cyanophlyctis cyanophlyctis -> 0 taxid
+2026-12-02T07:17:04.939090Z  row 57 [ค] Euphlyctis mudigere -> 694499
+2026-12-02T07:17:05.729026Z  row 58 [ค] Fejervarya cancrivora -> 111367
+2026-12-02T07:17:06.531421Z  row 59 [ค] Rana cancrivora -> 111367
+2026-12-02T07:17:07.790051Z  row 60 [ค] Rana tigerina angustopalmata -> 0 taxid
+2026-12-02T07:17:09.028941Z  row 61 [ค] Rana cancrivora cancrivora -> 0 taxid
+2026-12-02T07:17:10.268567Z  row 62 [ค] Rana cancrivora raja -> 0 taxid
+2026-12-02T07:17:11.507101Z  row 63 [ค] Dicroglossus cancrivorus -> 0 taxid
+2026-12-02T07:17:12.775364Z  row 64 [ค] Rana raja -> 0 taxid
+2026-12-02T07:17:14.015693Z  row 65 [ค] Euphlyctis cancrivora -> 0 taxid
+2026-12-02T07:17:14.815632Z  row 66 [ค] Fejervarya raja -> 0 taxid
+2026-12-02T07:17:15.590900Z  row 67 [ค] Limnonectes limborgi -> 992344
+2026-12-02T07:17:16.371126Z  row 68 [ค] Rana limborgi -> 992344
+2026-12-02T07:17:17.616503Z  row 69 [ค] Platymantis liui -> 992344
+2026-12-02T07:17:18.869313Z  row 70 [ค] Micrixalus liui -> 0 taxid
+2026-12-02T07:17:20.113045Z  row 71 [ค] Taylorana limborgi -> 992344
+2026-12-02T07:17:20.897550Z  row 72 [ค] Liurana liui -> 0 taxid
+2026-12-02T07:17:22.159045Z  row 73 [ค] Taylorana liui -> 0 taxid
+2026-12-02T07:17:23.608894Z  row 74 [ค] Chirixalus nongkhorensis -> 697160
+2026-12-02T07:17:24.884587Z  row 75 [ค] Philautus nongkhorensis -> 697160
+2026-12-02T07:17:26.129771Z  row 76 [ค] Chiromantis nongkhorensis -> 697160
+2026-12-02T07:17:26.929400Z  row 77 [ค] Polypedates macrotis -> 488246
+2026-12-02T07:17:27.720290Z  row 78 [ค] Rhacophorus macrotis -> 488246
+2026-12-02T07:17:28.973761Z  row 79 [ค] Philautus montanus -> 0 taxid
+2026-12-02T07:17:29.757636Z  row 80 [ค] Polypedates linki -> 0 taxid
+2026-12-02T07:17:30.532402Z  row 81 [ค] Rhacophorus leucomystax linki -> 0 taxid
+2026-12-02T07:17:31.320299Z  row 82 [ค] Kurixalus verrucosus -> 161707
+2026-12-02T07:17:32.572148Z  row 83 [ค] Rhacophorus verrucosus -> 161707
+2026-12-02T07:17:33.349496Z  row 84 [ค] Theloderma phrynoderma -> 1579014
+2026-12-02T07:17:34.626730Z  row 85 [ค] Phrynoderma asperum -> 0 taxid
+2026-12-02T07:17:35.405174Z  row 86 [ค] Rhacophorus phrynoderma -> 1579014
+2026-12-02T07:17:36.654295Z  taxid 58519 = Euphlyctis cyanophlyctis
+2026-12-02T07:17:37.912534Z  taxid 111367 = Fejervarya cancrivora
+2026-12-02T07:17:38.713103Z  taxid 127013 = Limnonectes gyldenstolpei
+2026-12-02T07:17:39.531974Z  taxid 161707 = Kurixalus verrucosus
+2026-12-02T07:17:40.777092Z  taxid 488246 = Polypedates macrotis
+2026-12-02T07:17:41.559873Z  taxid 512458 = Microhyla berdmorei
+2026-12-02T07:17:42.362060Z  taxid 694499 = Euphlyctis mudigere
+2026-12-02T07:17:43.791859Z  taxid 697160 = Chirixalus nongkhorensis
+2026-12-02T07:17:44.577708Z  taxid 992344 = Limnonectes limborgi
+2026-12-02T07:17:45.367074Z  taxid 1130113 = Leptobrachella minima
+2026-12-02T07:17:46.153126Z  taxid 1579014 = Theloderma phrynoderma
+2026-12-02T07:17:47.412864Z  taxid 1795281 = Alcalus tasanae
+2026-12-02T07:17:47.413011Z  DONE: 98 requests · 86 esearch · 12 unique taxid
