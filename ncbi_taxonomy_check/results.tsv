@@ -1,0 +1,14 @@
+name	valid_species	result	taxids_returned	in_check_set_75_10	in_record_set_66_11
+Ingerana (Ingerana) tasanae	Alcalus pullus	bound to searched	1795281 Alcalus tasanae	no	no
+Leptolalax (Lalos) minimus	Leptobrachella minima	bound to searched	1130113 Leptobrachella minima	yes	yes
+Limnonectes (Bourretia) pileatus	Limnonectes gyldenstolpei	bound to searched	127013 Limnonectes gyldenstolpei	yes	yes
+Megophrys (Ophryophryne) koui	Ophryophryne pachyproctus	no record		yes	yes
+Microhyla (Microhyla) bermorei	Microhyla berdmorei	bound to searched	512458 Microhyla berdmorei	yes	yes
+Rana (Dicroglossus) cyanophlyctis cyanophlytis	Euphlyctis cyanophlyctis	no record		yes	no
+Rana (Rana) crancrivora	Fejervarya cancrivora	no record		yes	yes
+Rana (Rana) limborgii	Limnonectes limborgi	no record		yes	yes
+Rhacophorus (Chirixalus) striatus	Chirixalus nongkhorensis	no record		yes	yes
+Rhacophorus (Philautus) alticola	Polypedates macrotis	no record		yes	yes
+Rhacophorus (Rhacophorus) appendiculatus verrucosus	Kurixalus verrucosus	no record		no	yes
+Rhacophorus (Rhacophorus) leprosus phrynoderma	Theloderma phrynoderma	bound to searched	1579014 Theloderma phrynoderma	no	yes
+Rhacophorus (Rhacophorus) lincki	Polypedates macrotis	no record		yes	yes
