@@ -20,6 +20,8 @@ phase3/                 sequence export, alignment, trimming, identification, di
   10_export_fasta.py … 17_merge_d7.py
   GENE_EXTRACTOR.html                 browser tool to extract gene coordinates from multi-gene records
   lib/  tests/
+  data/genbank_downloads/counts_per_name.csv   the 814 GenBank search names and records found per name
+ncbi_taxonomy_check/    NCBI Taxonomy check of names lost to the subgenus filter, with raw responses (v1.1)
 analysis_checks/        scripts that recomputed specific numbers reported in the article (see below)
 MD5SUMS.txt             MD5 checksum of every file in this release
 ```
@@ -55,10 +57,16 @@ python3 phase2/tests/test_pipeline.py    # also runs the other phase2 tests; nee
 
 These scripts recomputed specific numbers for the article from the pipeline outputs: the effect of searching with valid names only (`คำนวณ_ฑ256.py`), records without gene coordinates (`คำนวณ_ฑ257_258.py`), and further checks (`คำนวณ_ฑ263.py`). They are included unchanged for transparency. They expect the authors' working folder layout and check internal record files that are not part of this release, so they do not run as-is.
 
+## Changes in v1.1
+
+- Added `ncbi_taxonomy_check/` (sections 2.4 and 3.5 of the article): scripts, query plan and every raw NCBI response from the check run on 2 December 2026. See the README in that folder.
+- Added `phase2/data/genbank_downloads/counts_per_name.csv`, needed to reproduce the lost-name count.
+- No other file changed.
+
 ## Licence
 
 Code: MIT License (see `LICENSE`). Species list (`phase2/data/thai_amphibians_extended.csv`): CC BY 4.0; please also cite Amphibian Species of the World.
 
 ## Citation
 
-See `CITATION.cff`. Repository: [GitHub URL] · DOI: [Zenodo DOI]
+See `CITATION.cff`. Repository: https://github.com/Phiradet-Ch/thai-amphibian-barcode-gap · DOI: see the Zenodo record of this version (v1.0: https://doi.org/10.5281/zenodo.24739936)
