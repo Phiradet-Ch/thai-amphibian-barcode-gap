@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ดึงพิกัดยีนจากเรคคอร์ดหลายยีน</title>
+<style>
+ body{font-family:system-ui,'Segoe UI',sans-serif;max-width:920px;margin:2rem auto;
+      padding:0 1rem;line-height:1.7;color:#222}
+ .box{background:#f8f8f5;border-left:4px solid #888;padding:1rem 1.2rem;margin:1.2rem 0}
+ .warn{background:#fff6f3;border-left-color:#c0392b}
+ button{font-size:1rem;padding:.6rem 1.4rem;margin-right:.6rem;cursor:pointer;
+        border:1px solid #555;background:#fff;border-radius:4px}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ input[type=text]{padding:.45rem;width:22rem}
+ textarea{width:100%;height:9rem;font-family:ui-monospace,monospace;font-size:.85rem}
+ #log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;
+      background:#111;color:#ddd;padding:.8rem;height:18rem;overflow:auto;
+      border-radius:4px;white-space:pre-wrap}
+ code{background:#f4f4f4;padding:2px 6px;border-radius:3px}
+</style></head><body>
+
+<h1>ดึงพิกัดยีนจากเรคคอร์ดหลายยีน</h1>
+<p>แก้ปัญหาที่เรคคอร์ดหนึ่งบรรจุหลายยีน แล้วลำดับเต็มความยาวถูกส่งไปยังไฟล์
+FASTA ของทุกมาร์กเกอร์ เครื่องมือนี้ดึง <b>พิกัดของแต่ละยีน</b> จาก GenBank
+แล้วตัดเฉพาะช่วงยีนนั้นออกมาให้</p>
+
+<div class="box warn">
+<b>บันทึกไฟล์นี้ลงเครื่องก่อน แล้วเปิดด้วย Chrome หรือ Firefox</b>
+</div>
+
+<div class="box">
+<label>อีเมล: <input type="text" id="email" placeholder="your.email@university.ac.th"></label><br><br>
+<label>NCBI API key (ไม่มีก็ได้): <input type="text" id="apikey" placeholder="เว้นว่างได้"></label>
+</div>
+
+<div class="box">
+<b>วางรายการ accession ที่ต้องการ</b> คั่นด้วยขึ้นบรรทัดใหม่ เว้นวรรค หรือจุลภาค<br>
+<span style="color:#666">ได้จากไฟล์ <code>out/multi_marker_accessions.txt</code> ที่สคริปต์ 12a สร้างให้
+หรือคัดลอกจากคอลัมน์ accession ของเรคคอร์ดที่ปรากฏในหลายมาร์กเกอร์</span><br><br>
+<textarea id="accs" placeholder="FJ882791&#10;AB511292"></textarea>
+</div>
+
+<button id="run">เริ่มดึงพิกัดยีน</button>
+<button id="save" disabled>บันทึก gene_regions.csv</button>
+<div id="status" style="margin:.7rem 0"></div>
+<div id="log"></div>
+
+<script>
+const EU = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+const BATCH = 100;
+let rows = [];
+const $ = id => document.getElementById(id);
+function log(m){ const l=$("log"); l.textContent += m+"\n"; l.scrollTop=l.scrollHeight; }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function baseParams(){
+  const enc=encodeURIComponent;
+  let s="db=nuccore&tool=thai-amphibian-gene-extract";
+  const em=$("email").value.trim(); if(em) s+="&email="+enc(em);
+  const k=$("apikey").value.trim();  if(k)  s+="&api_key="+enc(k);
+  return s;
+}
+const delay = () => $("apikey").value.trim() ? 120 : 380;
+async function fetchText(url){
+  for(let a=0;a<4;a++){
+    try{ const r=await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status);
+         return await r.text(); }
+    catch(e){ if(a===3) throw e; await sleep(1000*Math.pow(2,a)); }
+  }
+}
+
+// จับคู่ชื่อยีนกับมาร์กเกอร์ ใช้เกณฑ์เดียวกับ lib/util.py ของระยะที่ 2
+const MARKER_PAT = {
+  "COI":  /(cytochrome\s+c?\s*oxidase\s+(subunit\s+)?(i|1)\b)|(\bco[i1]\b)|(\bcox\s*1\b)|(\bcoxi\b)/,
+  "16S":  /(\b16s\b)|(large\s+subunit\s+ribosomal\s+rna)|(\bl-?rrna\b)|(\brnr2\b)/,
+  "12S":  /(\b12s\b)|(\brnr1\b)|(\bs-?rrna\b)/,
+  "CYTB": /(cytochrome\s+b\b)|(\bcyt\s*b\b)|(\bcytb\b)|(\bcob\b)/,
+  "ND1":  /(nadh\s+dehydrogenase\s+subunit\s+1\b)|(\bnd1\b)|(\bnad1\b)/,
+  "ND2":  /(nadh\s+dehydrogenase\s+subunit\s+2\b)|(\bnd2\b)|(\bnad2\b)/,
+};
+function markerOf(txt){
+  const t=(txt||"").toLowerCase();
+  for(const k in MARKER_PAT) if(MARKER_PAT[k].test(t)) return k;
+  return null;
+}
+const COMP={A:"T",C:"G",G:"C",T:"A",N:"N",a:"t",c:"g",g:"c",t:"a",n:"n"};
+function revcomp(s){ let o=""; for(let i=s.length-1;i>=0;i--) o+=(COMP[s[i]]||"N"); return o; }
+function textOf(el,tag){ const n=el.getElementsByTagName(tag)[0]; return n?n.textContent.trim():""; }
+
+function parseFeatures(xmlText){
+  const doc=new DOMParser().parseFromString(xmlText,"text/xml");
+  const out=[];
+  for(const s of doc.getElementsByTagName("GBSeq")){
+    const acc=textOf(s,"GBSeq_primary-accession");
+    const seq=textOf(s,"GBSeq_sequence");
+    if(!acc||!seq) continue;
+    const seen={};
+    for(const f of s.getElementsByTagName("GBFeature")){
+      const key=textOf(f,"GBFeature_key");
+      // ไม่รับ misc_feature เพราะ note ของมันมักเป็นคำอธิบาย เช่น
+      // "contains 16S rRNA and tRNA-Leu" ซึ่งจะถูกจับเป็น 16S ทั้งที่ไม่ใช่ตัวยีน
+      // ยีนจริงมี feature gene/rRNA/CDS กำกับอยู่แล้วเสมอ จึงไม่เสียอะไร
+      if(!["gene","rRNA","CDS","tRNA"].includes(key)) continue;
+      let names=[];
+      for(const q of f.getElementsByTagName("GBQualifier")){
+        const nm=textOf(q,"GBQualifier_name");
+        if(nm==="gene"||nm==="product"||nm==="note") names.push(textOf(q,"GBQualifier_value"));
+      }
+      const mk=markerOf(names.join(" "));
+      if(!mk||seen[mk]) continue;
+      // ใช้ช่วงแรกช่วงเดียว ยีนไมโทคอนเดรียเป็น exon เดียวทั้งหมดจึงพอ
+      // แต่ถ้านำไปใช้กับยีนนิวเคลียสที่เป็น join(...) หลายช่วง เช่น RAG1
+      // จะได้เฉพาะช่วงแรก ต้องแก้ให้วนอ่านทุก GBInterval แล้วต่อกันก่อน
+      const iv=f.getElementsByTagName("GBInterval")[0];
+      if(!iv) continue;
+      let a=parseInt(textOf(iv,"GBInterval_from"),10);
+      let b=parseInt(textOf(iv,"GBInterval_to"),10);
+      if(isNaN(a)||isNaN(b)) continue;
+      const comp=b<a;
+      if(comp){ const t=a; a=b; b=t; }
+      let sub=seq.slice(a-1,b);
+      if(comp) sub=revcomp(sub);
+      if(sub.length<100) continue;
+      seen[mk]=true;
+      out.push({accession:acc, marker:mk, start:a, end:b,
+                strand:comp?"-":"+", length:sub.length, sequence:sub.toUpperCase(),
+                full_length:seq.length, feature_key:key,
+                gene_name:names.join("; ")});
+    }
+  }
+  return out;
+}
+
+$("run").onclick = async () => {
+  if(!$("email").value.trim()){ alert("กรุณากรอกอีเมลก่อน"); return; }
+  const accs=[...new Set($("accs").value.split(/[\s,]+/).map(x=>x.trim()).filter(Boolean))];
+  if(!accs.length){ alert("ยังไม่ได้วางรายการ accession"); return; }
+  $("run").disabled=true; rows=[];
+  log(`=== เริ่ม ${accs.length} accession ===`);
+  const enc=encodeURIComponent;
+  for(let i=0;i<accs.length;i+=BATCH){
+    const chunk=accs.slice(i,i+BATCH);
+    try{
+      const url=EU+"efetch.fcgi?"+baseParams()+"&rettype=gb&retmode=xml&id="+enc(chunk.join(","));
+      const xml=await fetchText(url);
+      await sleep(delay());
+      const got=parseFeatures(xml);
+      rows.push(...got);
+      log(`  ${Math.min(i+BATCH,accs.length)}/${accs.length} | ดึงช่วงยีนได้สะสม ${rows.length}`);
+    }catch(e){ log("  !! ผิดพลาด: "+e.message); }
+    $("status").textContent=`${Math.min(i+BATCH,accs.length)}/${accs.length} accession`;
+  }
+  const byMk={};
+  for(const r of rows) byMk[r.marker]=(byMk[r.marker]||0)+1;
+  log("\n=== สรุปช่วงยีนที่ได้ ===");
+  for(const k in byMk) log(`  ${k.padEnd(6)} ${byMk[k]}`);
+  const accWith=new Set(rows.map(r=>r.accession));
+  log(`accession ที่ดึงช่วงยีนได้ ${accWith.size}/${accs.length}`);
+  if(accWith.size<accs.length)
+    log(`  ที่เหลือไม่มี feature ของมาร์กเกอร์เป้าหมาย หรือไม่มีลำดับในเรคคอร์ด`);
+  if(rows.length) $("save").disabled=false;
+  $("run").disabled=false;
+};
+
+$("save").onclick = () => {
+  const cols=["accession","marker","start","end","strand","length","full_length",
+              "feature_key","gene_name","sequence"];
+  const esc=v=>{ v=(v==null)?"":String(v);
+                 return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const txt="\ufeff"+[cols.join(",")].concat(
+    rows.map(r=>cols.map(c=>esc(r[c])).join(","))).join("\n");
+  const b=new Blob([txt],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download="gene_regions.csv"; a.click();
+  log(`บันทึกแล้ว gene_regions.csv (${rows.length} ช่วงยีน)`);
+};
+</script>
+</body></html>

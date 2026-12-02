@@ -1,0 +1,64 @@
+# Query design and DNA barcoding gap analysis: Thai amphibians (code and species list)
+
+Code, species list and automated tests for:
+
+> Chuabsak, P., & Noikotr, K. (in prep.). Query design determines the outcome of DNA barcoding gap analyses: four sources of error in a national amphibian dataset. *Ramkhamhaeng International Journal of Science and Technology (RIST)*.
+
+Department of Biology, Faculty of Science, Ramkhamhaeng University, Bangkok, Thailand.
+
+## Contents
+
+```
+phase2/                 retrieval, merging, quality control and metrics
+  data/thai_amphibians_extended.csv   species list: 236 valid names with synonyms
+  00_preflight.py … 04_metrics.py     retrieval and processing steps, run in numeric order
+  18_test_h3_h4.py, 19_*.py           hypothesis tests
+  GENBANK_DOWNLOADER*.html            browser tool used to download GenBank records
+  config.py                           settings (markers, length thresholds, NCBI settings)
+  lib/  tools/  tests/
+phase3/                 sequence export, alignment, trimming, identification, distance analyses
+  10_export_fasta.py … 17_merge_d7.py
+  GENE_EXTRACTOR.html                 browser tool to extract gene coordinates from multi-gene records
+  lib/  tests/
+analysis_checks/        scripts that recomputed specific numbers reported in the article (see below)
+MD5SUMS.txt             MD5 checksum of every file in this release
+```
+
+## Data sources
+
+- Species list: Amphibian Species of the World (Frost, 2026), 236 valid names and their synonyms.
+- GenBank (NCBI), retrieved 21 August 2026. BOLD Systems, retrieved 24 August 2026.
+
+Downloaded sequence records are **not** included. They can be re-downloaded with the retrieval steps in `phase2`. Database contents change over time, so a new download will not match the article exactly.
+
+## Requirements
+
+Python 3.10 with NumPy 2.2.6, pandas 2.3.3 and pyfamsa 0.7.0 (see `requirements.txt`). The analyses in the article were run with NumPy's AVX512 instructions disabled:
+
+```
+export NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512VL AVX512BW AVX512DQ AVX512VNNI AVX512_SKX AVX512_CLX"
+```
+
+Before retrieving from NCBI, set `NCBI_EMAIL` in `phase2/config.py`. `NCBI_API_KEY` is read from an environment variable and is optional.
+
+## Tests
+
+Tests use small built-in example data and do not need a network connection. Each test script has a guard that refuses to run inside the folder used for real production runs, so copy this release to a separate folder before running the tests:
+
+```
+python3 phase3/tests/test_phase3.py
+python3 phase3/tests/test_prepare.py
+python3 phase2/tests/test_pipeline.py    # also runs the other phase2 tests; needs Node.js for the browser-tool tests
+```
+
+## analysis_checks
+
+These scripts recomputed specific numbers for the article from the pipeline outputs: the effect of searching with valid names only (`คำนวณ_ฑ256.py`), records without gene coordinates (`คำนวณ_ฑ257_258.py`), and further checks (`คำนวณ_ฑ263.py`). They are included unchanged for transparency. They expect the authors' working folder layout and check internal record files that are not part of this release, so they do not run as-is.
+
+## Licence
+
+Code: MIT License (see `LICENSE`). Species list (`phase2/data/thai_amphibians_extended.csv`): CC BY 4.0; please also cite Amphibian Species of the World.
+
+## Citation
+
+See `CITATION.cff`. Repository: [GitHub URL] · DOI: [Zenodo DOI]

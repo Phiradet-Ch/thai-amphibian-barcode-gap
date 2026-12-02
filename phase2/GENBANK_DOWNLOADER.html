@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ตัวดึงข้อมูล GenBank ผ่านเบราว์เซอร์</title>
+<style>
+ body{font-family:system-ui,'Segoe UI',sans-serif;max-width:900px;margin:2rem auto;
+      padding:0 1rem;line-height:1.7;color:#222}
+ .box{background:#f8f8f5;border-left:4px solid #888;padding:1rem 1.2rem;margin:1.2rem 0}
+ .warn{background:#fff6f3;border-left-color:#c0392b}
+ .ok{background:#f2f8f2;border-left-color:#2e7d32}
+ button{font-size:1rem;padding:.6rem 1.4rem;margin-right:.6rem;cursor:pointer;
+        border:1px solid #555;background:#fff;border-radius:4px}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ input[type=text]{padding:.45rem;width:22rem;font-size:.95rem}
+ #bar{height:22px;background:#eee;border-radius:4px;overflow:hidden;margin:.8rem 0}
+ #fill{height:100%;width:0;background:#4a7;transition:width .3s}
+ #log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;
+      background:#111;color:#ddd;padding:.8rem;height:19rem;overflow:auto;
+      border-radius:4px;white-space:pre-wrap}
+ code{background:#f4f4f4;padding:2px 6px;border-radius:3px}
+ table{border-collapse:collapse;margin-top:.6rem}
+ td,th{border:1px solid #ddd;padding:.3rem .7rem;font-size:.9rem}
+</style></head><body>
+
+<h1>ตัวดึงข้อมูล GenBank ผ่านเบราว์เซอร์</h1>
+<p>เปิดไฟล์นี้ในเบราว์เซอร์บนเครื่องที่ต่ออินเทอร์เน็ตได้
+แล้วกดปุ่มเดียว โปรแกรมจะดึงข้อมูลทั้งหมดเอง
+<b>ไม่ต้องกด Send to ทีละก้อน 24 ครั้ง</b></p>
+
+<div class="box">
+<b>ทำไมวิธีนี้แก้ปัญหาไฟล์ใหญ่ได้</b><br>
+ปุ่ม Send to ของ NCBI ส่งเรคคอร์ดเต็มรูปแบบมาทั้งหมด รวมสิ่งที่เราไม่ได้ใช้
+หน้านี้ดึงข้อมูลผ่านช่องทางเดียวกับที่โปรแกรมใช้ แล้ว<b>เก็บเฉพาะสิบสามคอลัมน์ที่งานวิจัยต้องใช้</b>
+พร้อมตัดเรคคอร์ดที่ยาวเกินเพดานทิ้งตั้งแต่ต้นทาง
+ไฟล์ผลลัพธ์จึงมีขนาดราวสิบถึงห้าสิบเมกะไบต์เท่านั้น ไม่มีทางบวมเป็นกิกะไบต์
+</div>
+
+<div class="box warn">
+<b>ต้องเปิดไฟล์นี้ให้ถูกวิธี</b><br>
+<b>บันทึกไฟล์ลงเครื่องก่อน แล้วดับเบิลคลิกเปิดด้วย Chrome หรือ Firefox</b><br>
+ถ้าเปิดจากหน้าตัวอย่าง (preview) ในแอปใดก็ตาม จะขึ้น error เรื่อง
+<code>postMessage</code> หรือ <code>could not be cloned</code> และใช้งานไม่ได้
+เพราะตัวแสดงผลแบบฝังไม่อนุญาตให้เรียกเว็บภายนอก
+</div>
+
+<div class="box">
+<label>อีเมล (NCBI กำหนดให้ระบุ):<br>
+<input type="text" id="email" placeholder="your.email@university.ac.th"></label><br><br>
+<label>NCBI API key (ไม่มีก็ได้ แต่ใส่แล้วเร็วขึ้นราว 3 เท่า):<br>
+<input type="text" id="apikey" placeholder="เว้นว่างได้"></label><br><br>
+<label>เพดานความยาวลำดับ (bp) — เกินกว่านี้จะไม่เก็บ:
+<input type="text" id="maxlen" value="20000" style="width:6rem"></label>
+</div>
+
+<button id="test">1. ทดสอบก้อนแรกก่อน</button>
+<button id="start">2. ดึงทั้งหมด (24 ก้อน)</button>
+<button id="save" disabled>3. บันทึกไฟล์ CSV</button>
+<button id="stop" disabled>หยุด</button>
+
+<div id="bar"><div id="fill"></div></div>
+<div id="status"></div>
+<div id="log"></div>
+
+<div class="box" id="after" style="display:none">
+<b>เสร็จแล้วทำอะไรต่อ</b>
+<ol>
+<li>กดปุ่ม "บันทึกไฟล์ CSV" จะได้ไฟล์ <code>genbank_browser.csv</code></li>
+<li>วางไฟล์นั้นไว้ใน <code>phase2/data/genbank_downloads/</code></li>
+<li>รัน <code>python3 01c_import_browser.py</code></li>
+<li><b>จดวันที่วันนี้ไว้</b> เป็นวันตัดข้อมูลสำหรับเขียนในบทที่ 3</li>
+</ol>
+</div>
+
+<script>
+const NAMES = ["Ansonia infernalis", "Ansonia inthanon", "Ansonia karen", "Ansonia khaochangensis", "Ansonia kraensis", "Ansonia malayana", "Ansonia phuketensis", "Ansonia pilokensis", "Ansonia siamensis", "Duttaphrynus melanostictus", "Bufo melanostictus", "Bufo bengalensis", "Bufo chlorogaster", "Rana dubia", "Bufo scaber", "Bufo flaviventris", "Rana melanosticta", "Bufo dubius", "Bufo carinatus", "Bufo isos", "Bufo gymnauchen", "Docidophryne isos", "Docidophryne spinipes", "Phrynoidis melanostictus", "Bufo spinipes", "Bufo longecristatus", "Bufo (Palaeobufo) melanostictus", "Bufo tienhoensis", "Docidophryne melanostictus", "Bufo camortensis", "Ansonia kamblei", "Bufo melanostictus melanostictus", "Bufo melanostictus hazarensis", "Duttaphrynus melanostictus hazarensis", "Duttaphrynus bengalensis", "Firouzophrynus melanostictus", "Ingerophrynus chrysolophus", "Ingerophrynus divergens", "Bufo divergens", "Bufo biporcatus divergens", "Ingerophrynus macrotis", "Bufo macrotis", "Ingerophrynus parvus", "Bufo parvus", "Bufo parvas", "Leptophryne borbonica", "Hysaplesia borbonica", "Hylaplesia borbonica", "Bufo borbonicus", "Bufo jerboa", "Nectophryne sumatrana", "Nectophryne borbonica", "Bufo borbonica", "Cacophryne borbonica", "Phrynoidis asper", "Bufo asper", "Phrynoides asper", "Cyclogaster borneensis", "Nectes obscurus", "Bufo obscurus", "Pseudobufo obscurus", "Bufo verrucigerus", "Phrynoidis aspera", "Rentapia flavomaculata", "Alcalus pullus", "Rana pullus", "Rana tasanae", "Rana (Discodeles) tasanae", "Discodeles tasanae", "Ingerana (Ingerana) tasanae", "Alcalus tasanae", "Euphlyctis cyanophlyctis", "Rana cyanophlyetis", "Bufo cyanophlyctis", "Bufo cyanoplyetis", "Bufo cyanophlyetis", "Rana bengalensis", "Rana leschenaultii", "Rana benghalensis", "Euphlyctis leschenaultii", "Rana cyanophlictis", "Rana (Rana) cyanophlyctis", "Dicroglossus cyanophlyctis", "Rana cyanophlyctis cyanophlyctis", "Rana (Rana) cyanophlictis", "Rana (Dicroglossus) cyanophlyctis cyanophlytis", "Rana (Euphlyctis) cyanophlyctis", "Occidozyga (Euphlyctis) cyanophlyctis", "Euphlyctis cyanophlyctis cyanophlyctis", "Euphlyctis mudigere", "Euphlyctis (Euphlyctis) cyanophlyctis", "Fejervarya cancrivora", "Rana cancrivora", "Rana tigerina angustopalmata", "Rana (Rana) crancrivora", "Rana cancrivora cancrivora", "Rana cancrivora raja", "Dicroglossus cancrivorus", "Rana raja", "Rana (Euphlyctis) cancrivora", "Euphlyctis cancrivora", "Limnonectes (Hoplobatrachus) cancrivorus", "Limnonectes (Hoplobatrachus) raja", "Limnonectes (Fejervarya) raja", "Limnonectes (Fejervarya) cancrivorus", "Fejervarya raja", "Fejervarya limnocharis", "Rana limnocharis", "Rana lymnocharis", "Rana (Rana) limnocharis", "Rana gracilis", "Rana limnocharis limnocharis", "Dicroglossus limnocharis", "Rana (Dicroglossus) limnocharis limnocharis", "Rana (Euphlyctis) limnocharis", "Euphlyctis limnocharis", "Limnonectes (Fejervarya) limnocharis", "Fejervarya wasl", "Fejervarya moodiei", "Rana moodiei", "Hoplobatrachus moodiei", "Fejervarya multistriata", "Rana multistriata", "Fejervarya orissaensis", "Limnonectes orissaensis", "Fejervarya triora", "Hoplobatrachus chinensis", "Rana rugulosa", "Hydrostentor pantherinus", "Rana esculenta chinensis", "Rana burkilli", "Rana tigrina rugulosa", "Rana tigerina rugulosa", "Rana tigerina pantherina", "Rana (Euphlyctis) rugulosa", "Euphlyctis tigerina rugulosa", "Limnonectes (Hoplobatrachus) rugulosus", "Tigrina rugulosa", "Hoplobatrachus rugulosus", "Hoplobatrachus salween", "Ingerana tenasserimensis", "Rana tenasserimensis", "Micrixalus tenasserimensis", "Cornufer tenasserimensis", "Rana (Discodeles) tenasserimensis", "Platymantis tenasserimensis", "Ingerana (Ingerana) tenasserimensis", "Limnonectes bannaensis", "Limnonectes blythii", "Rana fusca", "Rana blythi", "Rana blythii", "Limnonectes (Limnonectes) blythii", "Limnonectes deinodon", "Limnonectes doriae", "Rana doriae", "Rana (Rana) doriae", "Dicroglossus doriae", "Rana (Euphlyctis) doriae", "Euphlyctis doriae", "Limnonectes (Bourretia) doriae", "Limnonectes (Elachyglossa) doriae", "Limnonectes gyldenstolpei", "Elachyglossa gyldenstolpei", "Rana pileata", "Rana (Rana) pileata", "Rana (Euphlyctis) pileata", "Euphlyctis pileata", "Limnonectes (Bourretia) pileatus", "Limnonectes (Elachyglossa) gyldenstolpei", "Limnonectes hascheanus", "Rana hascheana", "Rana (Rana) hascheana", "Rana (Euphlyctis) hascheana", "Euphlyctis hascheana", "Limnonectes (Taylorana) hascheanus", "Taylorana hascheana", "Limnonectes isanensis", "Limnonectes jarujini", "Limnonectes khasianus", "Rana khasiana", "Rana laticeps", "Polypedates affinis", "Rana (Rana) laticeps", "Rana (Limnonectes) laticeps", "Limnonectes (Limnonectes) laticeps", "Limnonectes (Limnonectes) khasianus", "Limnonectes khasiensis", "Limnonectes kohchangae", "Rana kohchangae", "Rana (Hylorana) kohchangae", "Rana (Euphlyctis) kohchangae", "Euphlyctis kohchangae", "Limnonectes (Bourretia) kohchangae", "Limnonectes (Elachyglossa) kohchangae", "Elachyglossa kohchangae", "Limnonectes lauhachindai", "Limnonectes limborgi", "Rana limborgi", "Rana (Rana) limborgii", "Platymantis liui", "Micrixalus liui", "Limnonectes (Taylorana) limborgi", "Ingerana (Liurana) liui", "Taylorana limborgi", "Liurana liui", "Taylorana liui", "Limnonectes (Taylorana) liui", "Limnonectes macrognathus", "Rana macrognathus", "Rana (Rana) macrognathus", "Rana macrognathus macrognathus", "Rana macrognatha macrognatha", "Rana (Euphlyctis) macrognathus", "Euphlyctis macrognathus", "Limnonectes (Bourretia) macrognathus", "Limnonectes (Elachyglossa) macrognathus", "Limnonectes malesianus", "Rana malesiana", "Limnonectes (Limnonectes) malesianus", "Limnonectes megastomias", "Limnonectes nitidus", "Rana nitida", "Limnonectes (Limnonectes) nitidus", "Limnonectes paramacrodon", "Rana paramacrodon", "Rana paramacrodon paramacrodon", "Limnonectes (Limnonectes) paramacrodon", "Limnonectes plicatellus", "Rana plicatella", "Rana (Rana) plicatella", "Rana (Euphlyctis) plicatella", "Euphlyctis plicatella", "Limnonectes (Bourretia) plicatellus", "Limnonectes (Elachyglossa) plicatellus", "Limnonectes pseudodoriae", "Limnonectes savan", "Limnonectes (Elachyglossa) savan", "Limnonectes sirindhornae", "Limnonectes taylori", "Limnonectes utara", "Minervarya andamanensis", "Rana limnocharis andamanensis", "Rana (Fejervarya) andamanensis", "Euphlyctis limnocharis andamanensis", "Limnonectes (Fejervarya) andamanensis", "Fejervarya andamanensis", "Minervarya chiangmaiensis", "Fejervarya chiangmaiensis", "Minervarya muangkanensis", "Fejervarya muangkanensis", "Nanorana aenea", "Rana aenea", "Rana (Chaparana) fansipani", "Chaparana fansipani", "Rana (Paa) aenea", "Chaparana (Chaparana) fansipani", "Chaparana (Chaparana) aenea", "Nanorana (Chaparana) aenea", "Chaparana aenea", "Nanorana bourreti", "Rana (Paa) bourreti", "Paa (Gynandropaa) bourreti", "Gynandropaa yunnanensis bourreti", "Gynandropaa bourreti", "Occidozyga lima", "Ooeidozyga lima", "Bombinator lima", "Rana lima", "Oxyglossus lima", "Oxydozyga braccata", "Oxyglossis lima", "Oxyglossus lima chinensis", "Occidozyga (Occidozyga) lima", "Occidozyga magnapustulosa", "Micrixalus magnapustulosus", "Phrynoglossus magnapustulosus", "Ooeidozyga magnapustulosa", "Occidozyga martensii", "Oxyglossus martensii", "Oxyglossis laevis martensi", "Oxyglossus laevis martensi", "Ooeidozyga laevis martensi", "Phrynoglossus laevis martensi", "Ooeidozyga laevis martensii", "Phrynoglossus martensii", "Phrynoglossus vittatus", "Occidozyga vittata", "Phrynoglossus vittata", "Quasipaa fasciculispina", "Rana fasciculispina", "Rana (Paa) fasciculispina", "Paa (Eripaa) fasciculispina", "Nanorana fasciculispina", "Eripaa fasciculispina", "Quasipaa (Eripaa) fasciculispina", "Quasipaa ohlerae", "Hyla annectans", "Polypedates annectans", "Hyla annectens", "Hyla annectans annectans", "Hyla annectans gongshanensis", "Hyla annectans gonshanensis", "Hyla annectans wulingensis", "Hyla annectans jingdongensis", "Hyla annectans tengchongensis", "Hyla gongshanensis", "Hyla gongshanensis gongshanensis", "Hyla gongshanensis jingdongensis", "Hyla gongshanensis tengchongensis", "Hyla gongshanensis wulingensis", "Hyla (Hyla) annectans", "Ichthyophis acuminatus", "Ichthyophis asplenius", "Caudacaecilia asplenia", "Epicrium asplenium", "Ichthyophis kohtaoensis", "Ichthyophis bannanica", "Ichthyophis bannanicus", "Epicrium bannanicum", "Ichthyophis larutensis", "Caudacaecilia larutensis", "Epicrium larutense", "Ichthyophis supachaii", "Ichthyophis youngorum", "Boulenophrys angka", "Xenophrys angka", "Panophrys angka", "Xenophrys (Panophrys) angka", "Brachytarsophrys carinense", "Leptobrachium carinense", "Megalophrys carinensis", "Megophrys carinensis", "Megophrys (Megophrys) carinensis", "Brachytarsophrys carinensis", "Megophrys (Brachytarsophrys) carinensis", "Brachytarsophrys feae", "Megalophrys feae", "Leptobrachium feae", "Megophrys feae", "Megophrys (Megophrys) feae", "Megophrys (Brachytarsophrys) feae", "Grillitschia aceras", "Megalophrys aceras", "Megophrys aceras", "Megophrys (Megophrys) aceras", "Panophrys aceras", "Megophrys (Xenophrys) aceras", "Xenophrys aceras", "Xenophrys (Xenophrys) aceras", "Grillitschia longipes", "Megalophrys longipes", "Megophrys longipes", "Megophrys (Megophrys) longipes", "Megophrys (Xenophrys) longipes", "Xenophrys longipes", "Xenophrys (Xenophrys) longipes", "Leptobrachella bourreti", "Leptolalax bourreti", "Leptolalax (Lalax) bourreti", "Leptolalax (Lalos) bourreti", "Leptobrachella bourreti", "Leptobrachella eos", "Leptolalax (Lalos) eos", "Leptobrachella eos", "Leptobrachella fuliginosa", "Leptolalax fuliginosus", "Leptolalax (Lalos) fuliginosus", "Leptobrachella heteropus", "Leptobrachium heteropus", "Megalophrys heteropus", "Megophrys heteropus", "Leptobrachium (Leptolalax) heteropus", "Leptolalax heteropus", "Leptolalax (Leptolalax) heteropus", "Leptobrachella heteropus", "Leptobrachella korifi", "Leptobrachella melanoleuca", "Leptolalax melanoleucus", "Leptolalax (Lalos) melanoleucus", "Leptobrachella melanoleuca", "Leptobrachella minima", "Leptobrachium minimum", "Leptolalax (Lalos) minimus", "Leptobrachella minima", "Leptobrachella murphyi", "Leptobrachella pelodytoides", "Leptobrachium pelodytoides", "Megalophrys pelodytoides", "Megophrys pelodytoides", "Leptobrachium (Leptolalax) pelodytoides", "Leptolalax pelodytoides pelodytoides", "Carpophrys pelodytoides", "Leptolalax (Lalax) pelodytoides", "Paramegophrys (Paramegophrys) pelodytoides", "Paramegophrys pelodytoides", "Leptolalax (Lalos) pelodytoides", "Leptobrachella pelodytoides", "Leptobrachella sinorensis", "Leptobrachella sola", "Leptolalax solus", "Leptolalax (Leptolalax) solus", "Leptobrachella sola", "Leptobrachella ventripunctata", "Leptolalax ventripunctatus", "Leptolalax (Lalax) ventripunctatus", "Paramegophrys (Paramegophrys) ventripunctatus", "Paramegophrys ventripunctatus", "Leptolalax (Lalos) ventripunctatus", "Leptobrachella ventripunctata", "Leptobrachella zhangyapingi", "Leptolalax zhangyapingi", "Leptobrachella zhangyapingi", "Leptobrachium chapaense", "Megophrys hasseltii chapaensis", "Leptobrachium hasselti chapaensis", "Leptobrachium (Leptobrachium) chapaense", "Leptobrachium (Vibrissaphora) chapaense", "Leptobrachium hendricksoni", "Leptobrachium (Leptobrachium) hendricksoni", "Leptobrachium huashen", "Leptobrachium (Leptobrachium) huashen", "Leptobrachium (Vibrissaphora) huashen", "Leptobrachium nigrops", "Megophrys nigrops", "Leptobrachium (Leptobrachium) nigrops", "Leptobrachium smithi", "Leptobrachium (Leptobrachium) smithi", "Leptobrachium tenasserimense", "Leptobrachium (Leptobrachium) tenasserimense", "Ophryophryne microstoma", "Megophrys (Ophryophryne) microstoma", "Ophryophryne pachyproctus", "Megophrys (Ophryophryne) pachyproctus", "Megophrys (Ophryophryne) koui", "Pelobatrachus nasutus", "Ceratophryne nasuta", "Megalophrys chysii", "Megalophrys nasuta", "Megophrys nasuta", "Megophrys monticola nasuta", "Megophrys (Pelobatrachus) nasuta", "Xenophrys auralensis", "Megophrys (Xenophrys) auralensis", "Megophrys auralensis", "Xenophrys lancangica", "Xenophrys lekaguli", "Megophrys lekaguli", "Megophrys (Xenophrys) lekaguli", "Xenophrys major", "Xenophrys gigas", "Megalophrys major", "Megophrys major", "Liuophrys major", "Megophrys (Xenophrys) major", "Xenophrys parva", "Leptobrachium parvum", "Megalophrys parva", "Megophrys parva", "Megophrys (Megophrys) parva", "Panophrys parva", "Megophrys (Xenophrys) parva", "Xenophrys (Xenophrys) parva", "Boulenophrys parva", "Xenophrys takensis", "Megophrys takensis", "Megophrys (Xenophrys) takensis", "Chaperina fusca", "Microhyla leucostigma", "Chaperina beyeri", "Nectophryne picturata", "Sphenophryne fusca", "Sphenophryne beyeri", "Sphenophryne leucostigma", "Glyphoglossus guttulatus", "Megalophrys guttulata", "Callula guttulata", "Calluella guttulata", "Glyphoglossus (Calluella) guttulatus", "Glyphoglossus molossus", "Glyphoglossus (Glyphoglossus) molossus", "Kalophrynus interlineatus", "Diplopelma interlineatum", "Berdmorea interlineata", "Calophrynus interlineata", "Kalophrynus pleurostigma interlineatus", "Kalophrynus kiewi", "Kalophrynus pleurostigma", "Bombinator pleurostigma", "Calophrynus pleurostigma", "Calophryne pleurostigma", "Kalophrynus acutirostris", "Calophrynus acutirostris", "Kalophrynus pleurostigma pleurostigma", "Kaloula aureata", "Kaloula baleata", "Bombinator baleatus", "Hyladactylus baleatus", "Hylaedactylus baleatus", "Hylaedactylus balteatus", "Hylaedactylus lividus", "Bombinator (Hylaedactylus) balteatus", "Hylaedactylus celebensis", "Callula baleata", "Calohyla celebensis", "Plectropus baleatus", "Kaloula baleata baleata", "Kaloula indochinensis", "Kaloula latidisca", "Kaloula mediolineata", "Callula mediolineata", "Kaloula pulchra", "Hylaedactylus bivittatus", "Callula pulchra", "Caloula pulchra", "Calohyla pulchra", "Callula macrodactyla", "Callula (Kallula) pulchra", "Kaloula pulchra pulchra", "Kaloula pulchra hainana", "Kaloula pulchra macrocephala", "Kaloula macrocephala", "Metaphrynella pollicaris", "Phrynella pollicaris", "Microhyla berdmorei", "Callula natatrix", "Diplopelma (Engystoma) berdmorei", "Diplopelma berdmorei", "Microhyla (Engystoma) berdmorei", "Microhyla berdmorii", "Microhyla (Microhyla) bermorei", "Microhyla butleri", "Microhyla boulengeri", "Microhyla latastii", "Microhyla grahami", "Microhyla sowerbyi", "Microhyla cantonensis", "Microhyla fusca", "Microhyla (Microhyla) butleri", "Microhyla heymonsi", "Microhyla (Microhyla) heymonsi", "Microhyletta heymonsi", "Microhyla malcolmi", "Microhyla fowleri", "Microhyla (Microhyla) fowleri", "Microhyla mantheyi", "Microhyla mukhlesuri", "Microhyla ninhthuanensis", "Microhyla peninsularis", "Microhyla pulchra", "Engystoma pulchrum", "Scaptophryne labyrinthica", "Diplopelma pulchrum", "Ranina symetrica", "Microhyla hainanensis", "Microhyla melli", "Microhyla (Diplopelma) pulchrum", "Microhyla major", "Microhyla (Diplopelma) pulchra", "Microhyla sundaica", "Microhyla superciliaris", "Microhyla (Microhyla) superciliaris", "Microhyla tetrix", "Micryletta dissimulans", "Micryletta dissimulans", "Micryletta inornata", "Microhyla inornata", "Microhyla inornata inornata", "Micryletta lineata", "Microhyla inornata lineata", "Micryletta subaraji", "Micryletta thongphaphumensis", "Nanohyla annamensis", "Microhyla annamensis", "Microhyla (Microhyla) annamensis", "Microhyla (Nanohyla) annamensis", "Nanohyla annectens", "Microhyla annectens", "Microhyla (Microhyla) annectens", "Microhyla (Nanohyla) annectens", "Phrynella pulchra", "Kaloula boulengeri", "Siamophryne troglodytes", "Vietnamophryne occidentalis", "Amolops archotaphus", "Rana archotaphus", "Huia archotaphus", "Odorrana archotaphus", "Amolops gerutu", "Amolops larutensis", "Rana larutensis", "Staurois larutensis", "Amolops (Amo) larutensis", "Amo larutensis", "Amolops marmoratus", "Amolops (Amolops) marmoratus", "Amolops panhai", "Amolops sengae", "Clinotarsus penelope", "Hylarana banjarana", "Pulchrana banjarana", "Hylarana (Pulchrana) banjarana", "Rana (Hylarana) banjarana", "Hylarana cubitalis", "Rana cubitalis", "Rana (Hylorana) cubitalis", "Rana (Hylarana) cubitalis", "Rana (Sylvirana) cubitalis", "Rana (Sylvirana) nigrotympanica", "Rana (Hylarana) nigrotympanica", "Hylarana nigrotympanica", "Sylvirana cubitalis", "Sylvirana nigrotympanica", "Hylarana (Sylvirana) nigrotympanica", "Hylarana (Pterorana) cubitalis", "Hylarana erythraea", "Hyla erythraea", "Limnodytes erythraeus", "Hylorana erythraea", "Rana erythraea", "Rana (Hylorana) erythraea", "Rana (Hylarana) erythraea", "Rana (Limnodytes) erythraea", "Polypedates erythraea", "Hylarana (Hylarana) erythraea", "Hylarana eschatia", "Rana eschatia", "Chalcorana eschatia", "Hylarana (Chalcorana) eschatia", "Hylarana faber", "Rana (Sylvirana) faber", "Sylvirana faber", "Hylarana (Sylvirana) faber", "Hylarana (Pterorana) faber", "Hylarana glandulosa", "Rana glandulosa", "Rana (Hylorana) glandulosa", "Rana (Hylarana) glandulosa", "Rana (Pulchrana) glandulosa", "Pulchrana glandulosa", "Hylarana (Pulchrana) glandulosa", "Hylarana lateralis", "Rana lateralis", "Rana (Rana) lateralis", "Rana nigrolineata", "Rana (Rana) nigrolineata", "Pelophylax nigrolineatus", "Rana (Pelophylax) lateralis", "Rana (Pelophylax) nigrolineata", "Hylarana nigrolineata", "Pelophylax lateralis", "Humerana lateralis", "Hylarana (Humerana) lateralis", "Hylarana laterimaculata", "Rana laterimaculata", "Rana (Hylarana) laterimaculata", "Pulchrana laterimaculata", "Hylarana leptoglossa", "Hylorana leptoglossa", "Hylorana granulosa", "Lymnodytes granulosa", "Rana granulosa", "Rana granulata", "Rana leptoglossa", "Rana (Hylorana) leptoglossa", "Rana (Hylarana) leptoglossa", "Hylarana granulosa", "Rana (Sylvirana) leptoglossa", "Sylvirana leptoglossa", "Hydrophylax leptoglossa", "Hydrophylax leptoglossus", "Hylarana (Hydrophylax) leptoglossa", "Hylarana luctuosa", "Limnodytes luctuosus", "Rana luctuosa", "Rana (Limnodytes) luctuosa", "Rana (Hylorana) luctuosa", "Rana (Hylarana) luctuosa", "Hylorana luctuosa", "Rana (Pulchrana) luctuosa", "Pulchrana luctuosa", "Abavorana luctuosa", "Hylarana (Abavorana) luctuosa", "Hylarana macrodactyla", "Rana trivittata", "Hylorana macrodactyla", "Hylorana subcoerulea", "Rana macrodactyla", "Rana (Hylorana) macrodactyla", "Rana (Limnodytes) macrodactyla", "Rana (Hylarana) macrodactyla", "Hylarana (Tenuirana) macrodactyla", "Hylarana (Hylarana) macrodactyla", "Hylarana malayana", "Sylvirana malayana", "Hylarana (Pterorana) malayana", "Hylarana milleti", "Rana milleti", "Rana (Hylarana) milleti", "Rana (Sylvirana) milleti", "Sylvirana milleti", "Hylarana (Sylvirana) milleti", "Indosylvirana milleti", "Papurana milleti", "Hylarana (Pterorana) milleti", "Hylarana miopus", "Rana miopus", "Rana (Hylorana) miopus", "Rana (Hylarana) miopus", "Rana (Humerana) miopus", "Humerana miopus", "Hylarana (Humerana) miopus", "Hylarana montosa", "Sylvirana montosa", "Hylarana (Pterorana) montosa", "Hylarana mortenseni", "Rana (Hylorana) mortenseni", "Rana (Sylvirana) mortenseni", "Sylvirana mortenseni", "Hylarana (Sylvirana) mortenseni", "Hylarana (Pterorana) mortenseni", "Hylarana nazgul", "Abavorana nazgul", "Hylarana nicobariensis", "Hyla bilineata", "Calamita bilineatus", "Auletris bilineatus", "Rana javanica", "Rana nicobariensis", "Rana lemniscata", "Rana (Hylorana) nicobariensis", "Rana sanchezi", "Rana suluensis", "Rana (Hylarana) nicobariensis", "Rana nicobariensis javanica", "Hylorana nicobariensis", "Rana nicobariensis nicobariensis", "Rana (Sylvirana) nicobariensis", "Sylvirana nicobariensis", "Amnirana nicobariensis", "Indosylvirana nicobariensi", "Bijurana nicobariensis", "Hylarana (Indosylvirana) nicobariensis", "Hylarana nigrovittata", "Lymnodytes nigrovittatus", "Gymnodytes nigrovittata", "Hylorana nigrovittata", "Rana nigrovittata", "Rana (Hylorana) nigrovittata", "Rana (Hylarana) nigrovittata", "Hylarana (Hylarana) nigrovittata", "Rana (Sylvirana) nigrovittata", "Sylvirana nigrovittata", "Hylarana (Sylvirana) nigrovittata", "Hylarana (Sylvirana) menglaensis", "Hylarana (Sylvirana) hekouensis", "Sylvirana hekouensis", "Sylvirana menglaensis", "Hylarana (Pterorana) nigrovittata", "Hylarana roberti", "Sylvirana roberti", "Hylarana (Pterorana) roberti", "Hylarana signata", "Polypedates signatus", "Rana signata", "Rana obsoleta", "Rana (Hylorana) signata", "Rana (Hylarana) signata", "Hylorana signata", "Rana signata signata", "Rana (Pulchrana) signata", "Pulchrana signata", "Hylarana (Pulchrana) signata", "Hylarana sundabarat", "Pulchrana sundabarat", "Hylarana (Pulchrana) sundabarat", "Hylarana taipehensis", "Rana taipehensis", "Rana (Hylarana) taipehensis", "Hylarana (Tenuirana) taipehensis", "Hylarana (Hylarana) taipehensis", "Nidirana lini", "Rana (Nidirana) lini", "Hylarana (Nidirana) lini", "Babina lini", "Odorrana andersonii", "Polypedates yunnanensis", "Rana andersonii", "Rana (Hylorana) andersonii", "Hylarana andersonii", "Hylorana andersoni", "Rana (Hylarana) andersonii", "Rana (Odorrana) andersonii", "Odorrana (Odorrana) andersonii", "Huia andersonii", "Odorrana yunnanensis", "Odorrana aureola", "Odorrana chloronota", "Polypedates chloronotus", "Rana chloronota", "Hylorana chloronota", "Rana (Odorrana) chloronota", "Huia chloronota", "Odorrana zhaoi", "Rana rotodora", "Odorrana rotadora", "Odorrana heatwolei", "Rana heatwolei", "Odorrana hosii", "Rana durheimi", "Rana (Hylorana) hosii", "Rana cataracta", "Rana (Hylarana) hosii", "Staurois hosii", "Rana hosei", "Rana (Chalcorana) hosii", "Rana (Odorrana) hosii", "Huia hosii", "Odorrana indeprensa", "Rana indeprensa", "Odorrana livida", "Polypedates lividus", "Rana livida", "Rana (Hylorana) livida", "Hylorana livida", "Rana (Hylarana) livida", "Hylarana livida", "Rana (Eburana) livida", "Rana (Odorrana) livida", "Odorrana (Odorrana) livida", "Huia livida", "Odorrana nasica", "Rana nasica", "Rana (Hylorana) nasica", "Hylarana nasica", "Staurois nasica", "Amolops nasicus", "Huia nasica", "Amolops (Huia) nasicus", "Bamburana nasica", "Odorrana (Bamburana) nasica", "Rana johnsi", "Hylarana sauteri johnsi", "Pseudorana sauteri johnsi", "Pseudorana johnsi", "Rana (Rana) johnsi", "Wijayarana melasma", "Huia melasma", "Odorrana melasma", "Meristogenys melasma", "Chirixalus doriae", "Philautus doriae", "Rhacophorus (Chirixalus) doriae", "Chiromantis doriae", "Chirixalus nongkhorensis", "Philautus nongkhorensis", "Rhacophorus (Chirixalus) striatus", "Rhacophorus (Chirixalus) nongkhorensis", "Chiromantis nongkhorensis", "Feihyla hansenae", "Philautus hansenae", "Rhacophorus (Chirixalus) hansenae", "Chirixalus hansenae", "Chiromantis hansenae", "Rohanixalus hansenae", "Feihyla marginis", "Chiromantis marginis", "Chirixalus marginis", "Rohanixalus marginis", "Feihyla vittata", "Ixalus vittatus", "Philautus vittatus", "Rhacophorus (Philautus) vittatus", "Chirixalus vittatus", "Chiromantis vittatus", "Rohanixalus vittatus", "Gracixalus carinensis", "Ixalus carinensis", "Rhacophorus (Philautus) carinensis", "Philautus carinensis", "Philautus (Philautus) carinensis", "Aquixalus (Aquixalus) carinensis", "Kurixalus carinensis", "Orixalus carinensis", "Gracixalus gracilipes", "Philautus gracilipes", "Philautus (Philautus) gracilipes", "Chirixalus gracilipes", "Aquixalus (Gracixalus) gracilipes", "Aquixalus gracilipes", "Gracixalus quangi", "Gracixalus seesom", "Gracixalus yunnanensis", "Kurixalus appendiculatus", "Polypedates appendiculatus", "Rhacophorus appendiculatus", "Rhacophorus phyllopygus", "Rhacophorus appendiculatus appendiculatus", "Rhacophorus (Rhacophorus) appendiculatus", "Rhacophorus (Rhacophorus) appendiculatus appendiculatus", "Leptomantis appendiculatus", "Kurixalus bisacculus", "Rhacophorus bisacculus", "Rhacophorus (Rhacophorus) bisacculus", "Aquixalus (Aquixalus) bisacculus", "Kurixalus (Aquixalus) bisacculus", "Kurixalus chaseni", "Rhacophorus chaseni", "Rhacophorus appendiculatus chaseni", "Rhacophorus (Rhacophorus) chaseni", "Kurixalus odontotarsus", "Philautus odontotarsus", "Philautus (Philautus) odontotarsus", "Aquixalus (Aquixalus) odontotarsus", "Aquixalus odontotarsus", "Kurixalus verrucosus", "Rhacophorus verrucosus", "Rhacophorus (Rhacophorus) verrucosus", "Rhacophorus (Rhacophorus) appendiculatus verrucosus", "Aquixalus (Aquixalus) verrucosus", "Kurixalus (Aquixalus) verrucosus", "Leptomantis cyanopunctatus", "Rhacophorus cyanopunctatus", "Rhacophorus (Leptomantis) cyanopunctatus", "Leptomantis robinsonii", "Rhacophorus robinsonii", "Rhacophorus (Rhacophorus) robinsonii", "Rhacophorus pardalis robinsoni", "Rhacophorus robinsoni", "Leptomantis robinsoni", "Rhacophorus (Leptomantis) robinsoni", "Nyctixalus crypticus", "Philautus larutensis", "Ixalus larutensis", "Ixalus castanomerus", "Philautus castanomerus", "Philautus similis", "Rhacophorus (Philautus) castanomerus", "Rhacophorus (Philautus) larutensis", "Rhacophorus (Philautus) similis", "Philautus (Philautus) similis", "Philautus vermiculatus", "Ixalus vermiculatus", "Ixalus brevipes", "Philautus brevipes", "Rhacophorus (Philautus) brevipes", "Rhacophorus (Philautus) vermiculatus", "Philautus (Philautus) vermiculatus", "Polypedates braueri", "Rhacophorus braueri", "Rhacophorus (Rhacophorus) baueri", "Polypedates baueri", "Polypedates (Polypedates) braueri", "Polypedates colletti", "Rhacophorus colletti", "Rhacophorus (Rhacophorus) colletti", "Polypedates (Polypedates) colletti", "Polypedates discantus", "Polypedates (Polypedates) discantus", "Polypedates impresus", "Polypedates (Polypedates) impresus", "Polypedates leucomystax", "Hyla leucomystax", "Hyla sexvirgata", "Hyla quadrilineata", "Hyla leucopogon", "Hyla quadrivirgata", "Polypedates rugosus", "Polypedates quadrilineatus", "Limnodytes celebensis", "Hylorana longipes", "Polypedates maculatus quadrilineatus", "Rhacophorus leucomystax", "Rhacophorus leucomystax leucomystax", "Rhacophorus leucomystax quadrilineatus", "Rhacophorus leucomystax quadrilineata", "Rhacophorus maculatus leucomystax", "Hyla wirzi", "Rhacophorus (Polypedates) leucomystax", "Rhacophorus (Polypedates) quadrilineatus", "Rhacophorus kampeni", "Rhacophorus (Rhacophorus) kampeni", "Rhacophorus (Rhacophorus) leucomystax", "Rhacophorus (Rhacophorus) leucomystax leucomystax", "Rhacophorus (Rhacophorus) wirzi", "Polypedates (Polypedates) leucomystax", "Polypedates macrotis", "Rhacophorus macrotis", "Philautus montanus", "Polypedates linki", "Rhacophorus (Philautus) alticola", "Rhacophorus (Rhacophorus) macrotis", "Rhacophorus (Rhacophorus) lincki", "Rhacophorus (Rhacophorus) leucomystax linki", "Rhacophorus leucomystax linki", "Rhacophorus (Polypedates) macrotis", "Polypedates (Polypedates) macrotis", "Polypedates megacephalus", "Rana scutigera", "Rhacophorus leucomystax megacephalus", "Hylarana scutigera", "Rana (Hylarana) scutigera", "Rhacophorus (Rhacophorus) leucomystax megacephalus", "Rana (Sylvirana) scutigera", "Sylvirana scutigera", "Chalcorana scutigera", "Polypedates (Polypedates) megacephalus", "Polypedates mutus", "Rhacophorus mutus", "Rhacophorus (Rhacophorus) mutus", "Polypedates (Polypedates) mutus", "Raorchestes huanglianshan", "Raorchestes kempiae", "Ixalus kempiae", "Rhacophorus (Philautus) kempiae", "Philautus kempiae", "Philautus namdaphaensis", "Philautus (Philautus) kempiae", "Philautus kempii", "Philautus manipurensis", "Pseudophilautus manipurensis", "Raorchestes manipurensis", "Philautus (Philautus) namdaphaensis", "Raorchestes asakgrensis", "Raorchestes longchuanensis", "Philautus longchuanensis", "Philautus (Philautus) longchuanensis", "Aquixalus longchuanensis", "Pseudophilautus longchuanensis", "Liuixalus longchuanensis", "Raorchestes menglaensis", "Philautus menglaensis", "Philautus (Philautus) menglaensis", "Kirtixalus menglaensis", "Aquixalus menglaensis", "Pseudophilautus menglaensis", "Liuixalus menglaensis", "Raorchestes parvulus", "Ixalus parvulus", "Rhacophorus (Philautus) parvulus", "Philautus parvulus", "Philautus (Philautus) parvulus", "Pseudophilautus parvulus", "Rhacophorus bipunctatus", "Rhacophorus maculatus", "Rhacophorus bimaculatus", "Rhacophorus (Rhacophorus) bipunctatus", "Rhacophorus reinwardtii bipunctatus", "Philautus cherrapunjiae", "Chirixalus cherrapunjiae", "Rhacophorus htunwini", "Chiromantis cherrapunjiae", "Rhacophorus (Rhacophorus) bipunctatus", "Rhacophorus kio", "Rhacophorus (Rhacophorus) kio", "Rhacophorus nigropalmatus", "Polypedates (Rhacophorus) nigropalmatus", "Rhacophorus (Rhacophorus) nigropalmatus", "Rhacophorus nigropalmatus nigropalmatus", "Rhacophorus norhayatiae", "Rhacophorus norhayatii", "Rhacophrus norhayatiae", "Rhacophorus (Rhacophorus) norhayatiae", "Rhacophorus pardalis", "Rhacophorus rizali", "Rhacophorus pulchellus", "Polypedates pardalis", "Rhacophorus (Rhacophorus) pardalis", "Rhacophorus (Rhacophorus) pulchellus", "Rhacophorus pardalis pardalis", "Rhacophorus pardalis pulchellus", "Rhacophorus rhodopus", "Rhacophorus (Rhacophorus) rhodopus", "Theloderma albopunctatum", "Philautus albopunctatus", "Philautus (Philautus) albopunctatus", "Aquixalus albopunctatus", "Liuixalus albopunctatus", "Theloderma (Theloderma) albopunctatum", "Theloderma asperum", "Ixalus asper", "Rhacophorus asperrimus", "Philautus asper", "Rhacophorus (Philautus) asperrimus", "Philautus asperrimus", "Aquixalus asper", "Theloderma (Theloderma) asperum", "Theloderma gordoni", "Theloderma (Theloderma) gordoni", "Theloderma horridum", "Ixalus horridus", "Philautus horridus", "Rhacophorus (Philautus) horridus", "Theloderma (Stelladerma) horridum", "Nyctixalus horridus", "Theloderma licin", "Theloderma (Theloderma) licin", "Theloderma petilum", "Philautus petilus", "Theloderma (Theloderma) petilum", "Theloderma phrynoderma", "Phrynoderma asperum", "Rhacophorus phrynoderma", "Rhacophorus (Phrynoderma) phrynoderma", "Rhacophorus (Rhacophorus) leprosus phrynoderma", "Theloderma (Theloderma) phrynoderma", "Theloderma stellatum", "Theloderma (Stelladerma) stellatum", "Zhangixalus feae", "Rhacophorus feae", "Rhacophorus (Rhacophorus) feae", "Rhacophorus nigropalmatus feae", "Polypedates feae", "Rhacophorus (Zhangixalus) feae", "Zhangixalus jarujini", "Rhacophorus jarujini", "Zhangixalus jarujini", "Rhacophorus (Zhangixalus) jarujini", "Zhangixalus pachyproctus", "Rhacophorus (Zhangixalus) pachyproctus", "Zhangixalus prominanus", "Rhacophorus prominanus", "Rhacophorus (Rhacophorus) prominanus", "Rhacophorus dulitensis prominanus", "Rhacophorus tunkui", "Zhangixalus prominanus", "Rhacophorus (Zhangixalus) prominanus", "Tylototriton anguliceps", "Tylototriton (Tylototriton) anguliceps", "Tylototriton panhai", "Tylototriton (Yaotriton) panhai", "Yaotriton panhai", "Tylototriton phukhaensis", "Tylototriton (Tylototriton) phukhaensis", "Tylototriton shanjing", "Tylototriton verrucosus shanjing", "Tylototriton (Tylototriton) shanjing", "Tylototriton soimalai", "Tylototriton (Tylototriton) soimalai", "Tylototriton umphangensis", "Tylototriton (Tylototriton) umphangensis", "Tylototriton uyenoi", "Tylototriton (Tylototriton) uyenoi", "Tylototriton verrucosus", "Triturus (Tylototriton) verrucosus", "Tylotriton verrucosus", "Glossolega verrucosa", "Tylototriton (Tylototriton) verrucosus", "Pleurodeles (Tylototriton) verrucosus", "Tylototriton verrucosus verrucosus", "Tylototriton (Tylototriton) verrucosus verrucosus"];
+const CHUNK = 50, BATCH = 200;
+const EU = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+let rows = [], stopFlag = false, running = false;
+
+const $ = id => document.getElementById(id);
+function log(msg){ const l=$("log"); l.textContent += msg+"\n"; l.scrollTop=l.scrollHeight; }
+function setBar(p){ $("fill").style.width = (p*100).toFixed(1)+"%"; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// คืนค่าเป็น "สตริง" ของพารามิเตอร์ ไม่ใช่อ็อบเจกต์
+function baseParams(){
+  const enc = encodeURIComponent;
+  let s = "db=nuccore&tool=thai-amphibian-barcode-gap";
+  const em = $("email").value.trim();
+  if (em) s += "&email=" + enc(em);
+  const k = $("apikey").value.trim();
+  if (k) s += "&api_key=" + enc(k);
+  return s;
+}
+function delay(){ return $("apikey").value.trim() ? 120 : 380; }
+
+function buildTerm(chunk, maxlen){
+  const q = chunk.map(n => '"'+n+'"[Organism]').join(" OR ");
+  return "("+q+") AND 1:"+maxlen+"[SLEN]"
+       + ' NOT "whole genome shotgun"[Title] NOT chromosome[Title]'
+       + ' NOT scaffold[Title] NOT "genome assembly"[Title]';
+}
+
+// ใช้ GET ล้วนและส่งเฉพาะสตริง ไม่ส่งอ็อบเจกต์ใด ๆ เข้า fetch
+// เพราะบางสภาพแวดล้อมดักจับ fetch แล้วพยายามคัดลอกอาร์กิวเมนต์ข้ามหน้าต่าง
+// ซึ่งคัดลอกอ็อบเจกต์อย่าง URLSearchParams ไม่ได้ และจะขึ้น error เรื่อง postMessage
+async function fetchText(url){
+  for (let attempt=0; attempt<4; attempt++){
+    try{
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("HTTP "+r.status);
+      return await r.text();
+    }catch(e){
+      if (attempt===3) throw e;
+      const w = 1000*Math.pow(2,attempt);
+      log("   ! ล้มเหลว ("+(attempt+1)+"/4) รอ "+(w/1000)+" วิ : "+e.message);
+      await sleep(w);
+    }
+  }
+}
+
+function textOf(el, tag){
+  const n = el.getElementsByTagName(tag)[0];
+  return n ? n.textContent.trim() : "";
+}
+
+function parseGBSet(xmlText, maxlen){
+  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  const seqs = doc.getElementsByTagName("GBSeq");
+  const out = [];
+  for (const s of seqs){
+    const len = parseInt(textOf(s,"GBSeq_length")||"0", 10);
+    if (len > maxlen) continue;                    // ตัดตั้งแต่ต้นทาง
+    const quals = {};
+    for (const f of s.getElementsByTagName("GBFeature")){
+      if (textOf(f,"GBFeature_key") !== "source") continue;
+      for (const q of f.getElementsByTagName("GBQualifier")){
+        const nm = textOf(q,"GBQualifier_name");
+        const vl = textOf(q,"GBQualifier_value");
+        if (nm && vl && !(nm in quals)) quals[nm] = vl;
+      }
+    }
+    let pubmed = "", journals = [];
+    for (const rf of s.getElementsByTagName("GBReference")){
+      const pm = textOf(rf,"GBReference_pubmed");
+      if (pm && !pubmed) pubmed = pm;
+      const j = textOf(rf,"GBReference_journal");
+      if (j) journals.push(j.toLowerCase());
+    }
+    const unpub = journals.length>0 && journals.every(
+      j => j.includes("unpublished") || j.includes("direct submission"));
+    out.push({
+      accession:    textOf(s,"GBSeq_primary-accession"),
+      version:      textOf(s,"GBSeq_accession-version"),
+      definition:   textOf(s,"GBSeq_definition"),
+      organism_raw: textOf(s,"GBSeq_organism"),
+      length_bp:    len,
+      create_date:  textOf(s,"GBSeq_create-date"),
+      country_raw:  quals["geo_loc_name"] || quals["country"] || "",
+      lat_lon_raw:  quals["lat_lon"] || "",
+      voucher_raw:  quals["specimen_voucher"] || quals["culture_collection"]
+                    || quals["bio_material"] || "",
+      isolate:      quals["isolate"] || quals["strain"] || "",
+      collection_dt:quals["collection_date"] || "",
+      pubmed_id:    pubmed,
+      is_unpublished: unpub ? "True" : "False",
+      sequence:     textOf(s,"GBSeq_sequence")
+    });
+  }
+  return out;
+}
+
+async function doChunk(chunk, idx, total, maxlen){
+  const term = buildTerm(chunk, maxlen);
+  const enc = encodeURIComponent;
+  const es = baseParams() + "&usehistory=y&retmax=0&term=" + enc(term);
+  const xs = await fetchText(EU + "esearch.fcgi?" + es);
+  await sleep(delay());
+  const d = new DOMParser().parseFromString(xs, "text/xml");
+  const count = parseInt(d.getElementsByTagName("Count")[0]?.textContent||"0",10);
+  const we = d.getElementsByTagName("WebEnv")[0]?.textContent;
+  const qk = d.getElementsByTagName("QueryKey")[0]?.textContent;
+  log("ก้อน "+idx+"/"+total+" : พบ "+count+" เรคคอร์ด");
+  if (!count) return 0;
+  if (count > 20000){
+    log("   ! จำนวนมากผิดปกติ ข้ามก้อนนี้ไว้ก่อน แล้วแจ้งผู้ดูแล");
+    return 0;
+  }
+  let got = 0;
+  for (let start=0; start<count; start+=BATCH){
+    if (stopFlag) break;
+    const ef = baseParams()
+             + "&WebEnv=" + enc(we) + "&query_key=" + enc(qk)
+             + "&rettype=gb&retmode=xml"
+             + "&retstart=" + start + "&retmax=" + BATCH;
+    const xml = await fetchText(EU + "efetch.fcgi?" + ef);
+    await sleep(delay());
+    const recs = parseGBSet(xml, maxlen);
+    rows.push(...recs);
+    got += recs.length;
+    $("status").textContent = "ก้อน "+idx+"/"+total+" — เก็บแล้วรวม "
+                            + rows.length.toLocaleString() + " เรคคอร์ด";
+  }
+  log("   เก็บได้ "+got+" เรคคอร์ด (รวมสะสม "+rows.length+")");
+  return got;
+}
+
+async function run(chunks, label){
+  if (running) return;
+  if (!$("email").value.trim()){ alert("กรุณากรอกอีเมลก่อน NCBI กำหนดให้ระบุ"); return; }
+  running = true; stopFlag = false;
+  $("start").disabled = $("test").disabled = true; $("stop").disabled = false;
+  const maxlen = parseInt($("maxlen").value,10) || 20000;
+  log("=== เริ่ม "+label+" | "+chunks.length+" ก้อน | เพดาน "+maxlen+" bp ===");
+  const t0 = Date.now();
+  try{
+    for (let i=0; i<chunks.length; i++){
+      if (stopFlag){ log("!! หยุดตามคำสั่ง"); break; }
+      await doChunk(chunks[i], i+1, chunks.length, maxlen);
+      setBar((i+1)/chunks.length);
+    }
+    const mins = ((Date.now()-t0)/60000).toFixed(1);
+    log("=== เสร็จ | รวม "+rows.length+" เรคคอร์ด | ใช้เวลา "+mins+" นาที ===");
+    const est = rows.reduce((a,r)=>a+(r.sequence||"").length+400, 0)/1e6;
+    log("ขนาดไฟล์โดยประมาณ "+est.toFixed(1)+" MB");
+    if (rows.length){ $("save").disabled = false; $("after").style.display="block"; }
+  }catch(e){
+    log("!! ผิดพลาด: "+e.message);
+    if (/postMessage|cloned/i.test(e.message)){
+      log("   สาเหตุ: หน้านี้กำลังถูกเปิดในตัวแสดงผลแบบฝัง (preview) ไม่ใช่เบราว์เซอร์จริง");
+      log("   วิธีแก้: บันทึกไฟล์ลงเครื่องก่อน แล้วดับเบิลคลิกเปิดด้วย Chrome หรือ Firefox");
+    } else if (/Failed to fetch|NetworkError/i.test(e.message)){
+      log("   สาเหตุ: เรียกข้ามโดเมนไม่ได้ หรือเครื่องนี้ไม่มีทางออกอินเทอร์เน็ต");
+      log("   วิธีแก้: เปิดไฟล์นี้บนเครื่องที่ต่อเน็ตได้ ด้วย Chrome หรือ Firefox");
+    }
+    if (rows.length) $("save").disabled = false;
+  }
+  running = false;
+  $("start").disabled = $("test").disabled = false; $("stop").disabled = true;
+}
+
+function chunkify(){
+  const out = [];
+  for (let i=0;i<NAMES.length;i+=CHUNK) out.push(NAMES.slice(i,i+CHUNK));
+  return out;
+}
+
+$("test").onclick  = () => { rows=[]; run(chunkify().slice(0,1), "ทดสอบก้อนแรก"); };
+$("start").onclick = () => { rows=[]; run(chunkify(), "ดึงทั้งหมด"); };
+$("stop").onclick  = () => { stopFlag = true; log("กำลังหยุด..."); };
+
+$("save").onclick = () => {
+  const cols = ["accession","version","definition","organism_raw","length_bp",
+                "create_date","country_raw","lat_lon_raw","voucher_raw","isolate",
+                "collection_dt","pubmed_id","is_unpublished","sequence"];
+  const esc = v => { v = (v===null||v===undefined) ? "" : String(v);
+                     return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const lines = [cols.join(",")];
+  for (const r of rows) lines.push(cols.map(c=>esc(r[c])).join(","));
+  const blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "genbank_browser.csv";
+  a.click();
+  log("บันทึกไฟล์แล้ว: genbank_browser.csv ("+rows.length+" แถว)");
+};
+</script>
+</body></html>
