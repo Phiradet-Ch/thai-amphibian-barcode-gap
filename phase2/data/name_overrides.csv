@@ -1,0 +1,8 @@
+genbank_organism,accepted_name,reason
+Odorrana rotodora,Odorrana chloronota,"checklist มีชื่อพ้อง Rana rotodora และ Odorrana rotadora (สะกดต่างกันหนึ่งตัวอักษร) จึงเป็นชนิดเดียวกัน"
+Leptomantis bimaculatus,Rhacophorus bipunctatus,"checklist มีชื่อพ้อง Rhacophorus bimaculatus ตรงตัว ต่างกันแค่ชื่อสกุลปัจจุบัน"
+Duttaphrynus scaber,Duttaphrynus melanostictus,"checklist มีชื่อพ้อง Bufo scaber ตรงตัว"
+Nanorana yunnanensis,EXCLUDE,"ไม่ใช่ชนิดใน checklist และ ASW ไม่จัดว่าพบในไทย - ตรวจผลจาก RECHECK ก่อนยืนยัน (477 เรคคอร์ด)"
+Tylototriton taliangensis,EXCLUDE,"ชนิดของจีน ไม่อยู่ใน checklist และ ASW ไม่จัดว่าพบในไทย (298 เรคคอร์ด)"
+Papurana celebensis,EXCLUDE,"ไม่ใช่ชื่อพ้องของชนิดใดใน checklist (1 เรคคอร์ด)"
+Rana gracilis,EXCLUDE,"ผู้วิจัยตัดสิน (ฑ338): ตัดออก 29 เรคคอร์ด เพราะชื่อดิบ Hydrophylax gracilis ไม่อยู่ในรายการชนิดอ้างอิง และคำค้น Rana gracilis เป็นชื่อพ้องของสองแถว (F. limnocharis, F. multistriata) จึงไม่มีฐานให้ผูกกับชนิดใด"

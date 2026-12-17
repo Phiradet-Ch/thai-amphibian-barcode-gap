@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or species list, please cite it as below."
-title: "Query design and DNA barcoding gap analysis of Thai amphibians: code and species list"
+title: "Query design and DNA barcoding gap analysis of Thai amphibians: code, species list and accession list"
 authors:
   - family-names: Chuabsak
     given-names: Phiradet
@@ -8,5 +8,5 @@ authors:
   - family-names: Noikotr
     given-names: Kowit
     affiliation: "Department of Biology, Faculty of Science, Ramkhamhaeng University"
-version: "1.1"
+version: "1.2"
 license: MIT

@@ -1,9 +1,11 @@
-e98e3cc698f6367ae82217f37e2992a2  ./CITATION.cff
+9f7f6411db6c8af6fe8f393ebf129eae  ./CITATION.cff
 9828be379cec9b115bbe7b8eb299d71e  ./LICENSE
-61cfc6368ab7ed12c8d960ffe20fe6e0  ./README.md
+644d3b69155549c93d428a6160e5646c  ./README.md
 074a0dabb0e909e49e7d186514cbcca5  ./analysis_checks/คำนวณ_ฑ256.py
 62a37dc2db52e984f2b35bbfbfdbc908  ./analysis_checks/คำนวณ_ฑ257_258.py
 12af40d111dcb81b1253edf785f173c4  ./analysis_checks/คำนวณ_ฑ263.py
+2e67e745da39ab65948ef5af6b82bf3b  ./analysis_checks/คู่ระยะศูนย์_ฑ455.py
+11648b65c7bf88ca3964d20ea0667da9  ./analysis_checks/เทียบชื่อถูกต้อง_ฑ454.py
 4ae89fcd744ca8f03a91ad9d5d80a358  ./ncbi_taxonomy_check/README.md
 10b0b51a96ea0cccaf4b96d3c50dcea9  ./ncbi_taxonomy_check/check_names.tsv
 fd29f7cb5f56f5bf9df909adf101cf86  ./ncbi_taxonomy_check/classify.py
@@ -118,10 +120,10 @@ efc88d706ea22f70a71e5fc272e7fea8  ./ncbi_taxonomy_check/run_T435.bat
 cc50c1c16e4ca8d930a4c4e5a0f6207f  ./phase2/00_preflight.py
 d50ee0837f213bcb7942b3264c118360  ./phase2/00b_make_queries.py
 644da80b019c5d9114346de0ba2eb802  ./phase2/01_fetch_genbank.py
-d6d524f179c0fed6faa71c8e7e97780a  ./phase2/01b_import_genbank.py
+bb22ac67bed1bf0b5b9ba9c9131eecc0  ./phase2/01b_import_genbank.py
 8163e457d6bf1d770cd0af724bb19e74  ./phase2/01c_import_browser.py
 a92e7e923586acdbf01b5f6a51eedea5  ./phase2/02_fetch_bold.py
-0899ac0038085e19db0c0a160f4677ca  ./phase2/02b_import_bold.py
+0da911dc47c25b27d21ab7c9e30e9b54  ./phase2/02b_import_bold.py
 10efa0228dc0c5eef90aaee9a00f50ea  ./phase2/03_merge_classify.py
 cf7fbf61f5db4bb489f88027940d9fb5  ./phase2/04_metrics.py
 6ded8728c7fd16b1603dbe47ce0386ae  ./phase2/18_test_h3_h4.py
@@ -130,7 +132,9 @@ b16edd83e5a4b4ad5818bd9a908c1ebe  ./phase2/19_bin_concordance.py
 f054ef2972675d27c4dc6d97e6411bd4  ./phase2/GENBANK_DOWNLOADER.html
 3e47c9c9482d689d2e16d47febac5084  ./phase2/GENBANK_DOWNLOADER_v2.html
 7e9b32c33f7f92da357dad5538eba983  ./phase2/config.py
+4b114593c859c815495320d3634b476b  ./phase2/data/final_dataset_accessions.csv
 91c2accac82e449eee72616bc3fa2900  ./phase2/data/genbank_downloads/counts_per_name.csv
+85b5409338e0a382ef24f0a37cf57dfa  ./phase2/data/name_overrides.csv
 cc172247bf843bc26e80eb8e167df42d  ./phase2/data/thai_amphibians_extended.csv
 25073644f00e703cc080bbba8c337083  ./phase2/lib/ncbi.py
 5e94fa5075478d244be799948032b5c8  ./phase2/lib/util.py

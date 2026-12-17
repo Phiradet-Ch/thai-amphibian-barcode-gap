@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 import config as cfg
 from lib.ncbi import parse_any
-from lib.util import (normalise_taxon, is_thailand, has_real_voucher,
+from lib.util import (build_name_index, normalise_taxon, is_thailand, has_real_voucher,
                       parse_latlon, log_row)
 
 INDIR = cfg.DIR_DOWNLOADS
@@ -46,7 +46,7 @@ def main():
             f"   รัน python3 00b_make_queries.py ก่อน แล้วดาวน์โหลดตามคำแนะนำ")
 
     df = pd.read_csv(cfg.CHECKLIST)
-    name_map = build_name_map(df)
+    name_map, _ = build_name_index(df)   # ฑ338: ใช้ดัชนีของ lib.util ที่ให้ชื่อหลักชนะ
 
     rows, unmatched = [], {}
     for path in files:

@@ -1,8 +1,8 @@
-# Query design and DNA barcoding gap analysis: Thai amphibians (code and species list)
+# Query design and DNA barcoding gap analysis: Thai amphibians (code, species list and accession list)
 
-Code, species list and automated tests for:
+Code, species list, accession list of the final dataset and automated tests for:
 
-> Chuabsak, P., & Noikotr, K. (in prep.). Query design determines the outcome of DNA barcoding gap analyses: four sources of error in a national amphibian dataset. *Ramkhamhaeng International Journal of Science and Technology (RIST)*.
+> Chuabsak, P., & Noikotr, K. (in prep.). Query design and data screening before DNA barcoding gap statistics: four sources of error in a national amphibian dataset. *Ramkhamhaeng International Journal of Science and Technology (RIST)*.
 
 Department of Biology, Faculty of Science, Ramkhamhaeng University, Bangkok, Thailand.
 
@@ -11,6 +11,8 @@ Department of Biology, Faculty of Science, Ramkhamhaeng University, Bangkok, Tha
 ```
 phase2/                 retrieval, merging, quality control and metrics
   data/thai_amphibians_extended.csv   species list: 236 valid names with synonyms
+  data/name_overrides.csv             manual name decisions applied when importing records
+  data/final_dataset_accessions.csv   accession list of the final dataset used in the article (32,701 records)
   00_preflight.py … 04_metrics.py     retrieval and processing steps, run in numeric order
   18_test_h3_h4.py, 19_*.py           hypothesis tests
   GENBANK_DOWNLOADER*.html            browser tool used to download GenBank records
@@ -31,7 +33,7 @@ MD5SUMS.txt             MD5 checksum of every file in this release
 - Species list: Amphibian Species of the World (Frost, 2026), 236 valid names and their synonyms.
 - GenBank (NCBI), retrieved 21 August 2026. BOLD Systems, retrieved 24 August 2026.
 
-Downloaded sequence records are **not** included. They can be re-downloaded with the retrieval steps in `phase2`. Database contents change over time, so a new download will not match the article exactly.
+Downloaded sequence records are **not** included. They can be re-downloaded with the retrieval steps in `phase2`. Database contents change over time, so a new download will not match the article exactly. `phase2/data/final_dataset_accessions.csv` lists every record in the final dataset of the article: 32,033 GenBank accessions and 668 BOLD specimen–marker entries (32,701 in total; 34,615 rows, one row per record and marker). Columns: source_db, record_id, gb_acc (GenBank accession attached to a BOLD record, if any), accepted_name, marker, pass_qc.
 
 ## Requirements
 
@@ -55,7 +57,18 @@ python3 phase2/tests/test_pipeline.py    # also runs the other phase2 tests; nee
 
 ## analysis_checks
 
-These scripts recomputed specific numbers for the article from the pipeline outputs: the effect of searching with valid names only (`คำนวณ_ฑ256.py`), records without gene coordinates (`คำนวณ_ฑ257_258.py`), and further checks (`คำนวณ_ฑ263.py`). They are included unchanged for transparency. They expect the authors' working folder layout and check internal record files that are not part of this release, so they do not run as-is.
+These scripts recomputed specific numbers for the article from the pipeline outputs: the effect of searching with valid names only (`คำนวณ_ฑ256.py`), records without gene coordinates (`คำนวณ_ฑ257_258.py`), and further checks (`คำนวณ_ฑ263.py`). Two scripts were added in v1.2: `เทียบชื่อถูกต้อง_ฑ454.py` (GenBank results for the valid names of the 9 species that lose all target-marker data without synonyms; Table 3 of the article) and `คู่ระยะศูนย์_ฑ455.py` (heterospecific 16S rRNA pairs at K2P = 0 with at least 100 compared sites; section 3.4). They are included unchanged for transparency. They expect the authors' working folder layout and check internal record files that are not part of this release, so they do not run as-is.
+
+## Changes in v1.2
+
+The numbers in the article were computed with the following changes, which are not in v1.1:
+
+- `phase2/01b_import_genbank.py` and `phase2/02b_import_bold.py`: name matching now uses `build_name_index` from `lib/util.py` (the same matcher as `01c_import_browser.py`), so a valid name wins over a synonym when the two collide. Example: BOLD record GBMTG2582-16, labelled *Tylototriton verrucosus*, is now assigned to *T. verrucosus* instead of *T. shanjing*.
+- `phase2/data/name_overrides.csv` is now included (it was missing from v1.1). It adds one decision: records returned by the search name *Rana gracilis* (a synonym of two species in the list) whose organism is *Hydrophylax gracilis* (not in the list) are excluded (29 records).
+- Added `phase2/data/final_dataset_accessions.csv` (see Data sources).
+- Added two scripts to `analysis_checks/` (see analysis_checks).
+- Tests: all Python and JavaScript tests pass with v1.2 (run 17 December 2026): phase2 Python 204 checks in 5 files, phase2 JavaScript 26 checks in 2 files, phase3 Python 142 checks in 2 files. (`test_pipeline.py` also prints one summary line for each of the other test files; those summary lines are not counted here.)
+- No other script changed.
 
 ## Changes in v1.1
 

@@ -25,7 +25,7 @@ import os, sys, glob, csv, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 import config as cfg
-from lib.util import (normalise_taxon, is_thailand, has_real_voucher, log_row)
+from lib.util import (build_name_index, normalise_taxon, is_thailand, has_real_voucher, log_row)
 
 INDIR = os.environ.get("PHASE2_BOLD_DOWNLOADS", os.path.join(cfg.BASE,"data","bold_downloads"))
 
@@ -115,7 +115,7 @@ def main():
         return
 
     df = pd.read_csv(cfg.CHECKLIST)
-    name_map = build_name_map(df)
+    name_map, _ = build_name_index(df)   # ฑ338: ใช้ดัชนีของ lib.util ที่ให้ชื่อหลักชนะ
     rows, raw_rows, unmatched = [], [], 0
 
     for path in files:
